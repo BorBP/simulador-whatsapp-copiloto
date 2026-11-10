@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+tmp/
+.env
+.env.*
+!.env.example
+*.sqlite*
+*.log
+*.tsbuildinfo
+*.dump
+*.backup
+*.pem
+*.key
+.DS_Store
+Thumbs.db

@@ -1,0 +1,38 @@
+{
+  "name": "simulador-whatsapp-copiloto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simulador educativo de mensajería para pruebas locales de Copiloto Digital",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "author": "Equipo Copiloto Digital",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "start": "node scripts/start.mjs",
+    "test": "node --test tests/*.test.cjs",
+    "check": "pnpm test && pnpm build",
+    "package:windows": "pnpm build && node scripts/package-windows.mjs",
+    "test:system": "node tests/system.mjs",
+    "test:portable": "node tests/portable-smoke.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "electron": "42.11.18",
+    "electron-builder": "26.18.0",
+    "playwright": "1.62.1"
+  }
+}

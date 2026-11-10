@@ -1,0 +1,6 @@
+{
+  "kind": "copiloto-educational-message-simulator",
+  "version": "0.1.0",
+  "intendedTestDate": "2026-11-10",
+  "defaultApiUrl": "http://127.0.0.1:3002"
+}
