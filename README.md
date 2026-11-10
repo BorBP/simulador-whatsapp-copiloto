@@ -47,12 +47,18 @@ Con Docker Desktop iniciado, preparar Copiloto:
 
 ```powershell
 Set-Location "$env:USERPROFILE\source\Copiloto_digital"
+if (-not (Test-Path .\scripts\demo-prepare.mjs)) {
+  git fetch origin codex/simulador-pedidos-demo
+  git switch --track origin/codex/simulador-pedidos-demo
+}
 node scripts/prepare-local.mjs
 pnpm.cmd install --frozen-lockfile
 docker compose up -d --wait postgres
 pnpm.cmd build
 node scripts/demo-prepare.mjs
 ```
+
+Mientras el [PR #8 de Copiloto](https://github.com/BorBP/copiloto-digital/pull/8) espera aprobación, el bloque condicional selecciona la rama de la demo si aún no está en `main`. Una vez integrada, utiliza `main` normalmente.
 
 `prepare-local.mjs` crea `.env` si no existe. `demo-prepare.mjs` aplica las migraciones y crea catálogo y cuentas en la base exclusiva del simulador: **copiloto_simulador_demo**. Si el perfil ya existe, conserva sus claves y datos. No utilizar una base operativa para esta campaña.
 
@@ -110,7 +116,9 @@ El entorno habitual de Copiloto usa el puerto **3001**; no mezclarlo con esta de
 7. Detener temporalmente la API, enviar texto y comprobar el fallo. Reiniciarla y usar **Reintentar envío**: conserva el mismo ID y evita pedidos duplicados.
 8. Cerrar y reabrir el simulador. Conserva la campaña y mensajes, pero pide iniciar sesión. **Nueva campaña** crea identidades nuevas; no elimina los pedidos guardados en Copiloto.
 
-El asistente conserva durante **30 minutos** un pedido pendiente por cliente, admite plurales y aclaraciones y solicita cantidades explícitas para expresiones como «unas papas» o «cada orden con su porción». Repetir «3 bebidas de 350 ml» actualiza la línea sin sumar otras tres. La confirmación «sí» sólo es válida cuando hay una propuesta por emojis pendiente de confirmar y con los datos completos. Alergias, cambios especiales y modificaciones a pedidos ya confirmados requieren personal. La pausa global o una conversación en modo humano suprimen los avisos automáticos.
+El asistente conserva durante **30 minutos** un pedido pendiente por cliente, admite plurales y aclaraciones y solicita cantidades explícitas para expresiones como «unas papas» o «cada orden con su porción». Repetir «3 bebidas de 350 ml» actualiza la línea sin sumar otras tres. La confirmación «sí» o «sip» sólo es válida cuando hay una propuesta por emojis o de reactivación pendiente de confirmar y con los datos completos. Alergias, cambios especiales y modificaciones a pedidos ya confirmados requieren personal. La pausa global o una conversación en modo humano suprimen los avisos automáticos.
+
+Al pulsar **Reactivar conversación**, Copiloto recupera una propuesta segura de los últimos 30 minutos y sus aclaraciones, y solicita una confirmación nueva. No crea pedidos ni reprocesa eventos antiguos al reactivar. Reconoce `📍retiro` como modalidad, sin interpretarlo como producto. Si el contexto venció, pide el pedido completo otra vez.
 
 Los checks son estados locales simulados. Los avisos de reparto se basan en el estado registrado por Atención; no hay seguimiento GPS ni envío real a WhatsApp, Uber Eats o PedidosYa.
 
@@ -164,7 +172,7 @@ La prueba del portable requiere generarlo antes. Las pruebas conjuntas del simul
 node tests/e2e/order-progress-simulator.mjs
 ```
 
-Esta última crea su propia base y perfiles temporales y los libera al finalizar. Comprueba nueve casos, incluidos tres tamaños de ventana. La validación registrada de Copiloto es de **173 pruebas unitarias y 125 comprobaciones PostgreSQL**; este simulador tiene **6 pruebas de bridge/SQLite**. Consultar las [evidencias y límites de la campaña](https://github.com/BorBP/copiloto-digital/blob/main/docs/TESTEO_SIMULADOR.md). Los ensayos locales no certifican una instalación en otro PC ni una integración real con proveedores.
+Esta última crea su propia base y perfiles temporales y los libera al finalizar. Comprueba diez casos, incluidos tres tamaños de ventana. La validación registrada de Copiloto es de **175 pruebas unitarias y 133 comprobaciones PostgreSQL**; este simulador tiene **6 pruebas de bridge/SQLite**. Consultar las [evidencias y límites de la campaña](https://github.com/BorBP/copiloto-digital/blob/main/docs/TESTEO_SIMULADOR.md). Los ensayos locales no certifican una instalación en otro PC ni una integración real con proveedores.
 
 | Problema | Comprobar |
 |---|---|
