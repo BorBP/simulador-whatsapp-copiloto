@@ -1,5 +1,14 @@
 export type AttachmentType = 'image' | 'audio' | 'document' | 'sticker' | 'location' | 'contact';
-export type MessageStatus = 'queued' | 'accepted' | 'processing' | 'completed' | 'human_required' | 'failed' | 'simulated' | 'registered' | 'cancelled';
+export type MessageStatus =
+  | 'queued'
+  | 'accepted'
+  | 'processing'
+  | 'completed'
+  | 'human_required'
+  | 'failed'
+  | 'simulated'
+  | 'registered'
+  | 'cancelled';
 export interface Chat {
   id: string;
   name: string;
@@ -36,13 +45,25 @@ export interface SimulatorApi {
   bootstrap(): Promise<SimulatorState>;
   login(input: { username: string; password: string }): Promise<SimulatorState>;
   logout(): Promise<SimulatorState>;
-  send(input: { chatId: string; text: string; attachmentType?: AttachmentType }): Promise<SimulatorState>;
+  send(input: {
+    chatId: string;
+    text: string;
+    attachmentType?: AttachmentType;
+  }): Promise<SimulatorState>;
   retry(input: { messageId: string }): Promise<SimulatorState>;
   refresh(): Promise<SimulatorState>;
-  updateChat(input: { chatId: string; favorite?: boolean; archived?: boolean; muted?: boolean; unread?: number }): Promise<SimulatorState>;
+  updateChat(input: {
+    chatId: string;
+    favorite?: boolean;
+    archived?: boolean;
+    muted?: boolean;
+    unread?: number;
+  }): Promise<SimulatorState>;
   newRun(): Promise<SimulatorState>;
   exportReport(): Promise<{ saved: boolean }>;
 }
 declare global {
-  interface Window { simulator: SimulatorApi }
+  interface Window {
+    simulator: SimulatorApi;
+  }
 }

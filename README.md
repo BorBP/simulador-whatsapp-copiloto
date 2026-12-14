@@ -10,7 +10,7 @@ Repositorio privado: [BorBP/simulador-whatsapp-copiloto](https://github.com/BorB
 - Git y Docker Desktop con motor Linux activos, para instalar el backend local.
 - Internet para clonar y descargar las dependencias iniciales.
 
-La [guía de instalación de Copiloto](https://github.com/BorBP/copiloto-digital#1-instalar-herramientas) explica la instalación de WSL, Docker, Git, Node y pnpm. Con Node instalado:
+La [documentación de Copiloto](https://github.com/BorBP/copiloto-digital#readme) explica la instalación de WSL, Docker, Git, Node y pnpm. Con Node instalado:
 
 ```powershell
 npm.cmd install --global pnpm@11.25.0
@@ -24,33 +24,29 @@ Se espera Node `v24.x` y pnpm `11.25.0`. Abrir una PowerShell nueva después de 
 
 ## 2. Descargar ambos proyectos
 
-Usar exactamente las carpetas hermanas **Copiloto_digital** y **Simulador_WhatsApp**; los accesos y pruebas conjuntas utilizan esos nombres:
+Colocar ambos repositorios en carpetas hermanas (`copiloto-digital` y `simulador-whatsapp-copiloto`; también se admite `Copiloto_digital` o la variable `COPILOTO_ROOT`):
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\source" | Out-Null
 Set-Location "$env:USERPROFILE\source"
-git clone --branch main https://github.com/BorBP/copiloto-digital.git Copiloto_digital
-git clone --branch main https://github.com/BorBP/simulador-whatsapp-copiloto.git Simulador_WhatsApp
+git clone --branch main https://github.com/BorBP/copiloto-digital.git
+git clone --branch main https://github.com/BorBP/simulador-whatsapp-copiloto.git
 ```
 
 ```text
 source/
-  Copiloto_digital/
-  Simulador_WhatsApp/
+  copiloto-digital/
+  simulador-whatsapp-copiloto/
 ```
 
 Si las carpetas ya existen, actualizarlas siguiendo el apartado 6; no sobrescribir sus archivos privados ni volver a clonar dentro de ellas. Git Credential Manager puede solicitar acceso a los repositorios; no colocar tokens en las URL.
 
 ## 3. Preparar una vez
 
-Con Docker Desktop iniciado, preparar Copiloto:
+Con Docker Desktop iniciado, preparar Copiloto desde `main`:
 
 ```powershell
-Set-Location "$env:USERPROFILE\source\Copiloto_digital"
-if (-not (Test-Path .\scripts\demo-prepare.mjs)) {
-  git fetch origin codex/simulador-pedidos-demo
-  git switch --track origin/codex/simulador-pedidos-demo
-}
+Set-Location "$env:USERPROFILE\source\copiloto-digital"
 node scripts/prepare-local.mjs
 pnpm.cmd install --frozen-lockfile
 docker compose up -d --wait postgres
@@ -58,14 +54,12 @@ pnpm.cmd build
 node scripts/demo-prepare.mjs
 ```
 
-Mientras el [PR #8 de Copiloto](https://github.com/BorBP/copiloto-digital/pull/8) espera aprobación, el bloque condicional selecciona la rama de la demo si aún no está en `main`. Una vez integrada, utiliza `main` normalmente.
-
 `prepare-local.mjs` crea `.env` si no existe. `demo-prepare.mjs` aplica las migraciones y crea catálogo y cuentas en la base exclusiva del simulador: **copiloto_simulador_demo**. Si el perfil ya existe, conserva sus claves y datos. No utilizar una base operativa para esta campaña.
 
 Instalar y compilar el simulador:
 
 ```powershell
-Set-Location "$env:USERPROFILE\source\Simulador_WhatsApp"
+Set-Location "$env:USERPROFILE\source\simulador-whatsapp-copiloto"
 pnpm.cmd install --frozen-lockfile
 pnpm.cmd check
 ```
@@ -76,32 +70,32 @@ pnpm.cmd check
 
 Desde esta carpeta, abrir en orden:
 
-| Acceso | Función |
-|---|---|
-| `01-Iniciar-API.cmd` | Inicia la API demo en **http://127.0.0.1:3002**. Dejar su terminal abierta. |
-| `02-Abrir-Copiloto.cmd` | Compila y abre el escritorio de Copiloto para la API 3002 y su perfil separado. |
-| `03-Abrir-Simulador.cmd` | Abre este simulador, conservando su campaña local. |
+| Acceso                   | Función                                                                         |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| `01-Iniciar-API.cmd`     | Inicia la API demo en **http://127.0.0.1:3002**. Dejar su terminal abierta.     |
+| `02-Abrir-Copiloto.cmd`  | Compila y abre el escritorio de Copiloto para la API 3002 y su perfil separado. |
+| `03-Abrir-Simulador.cmd` | Abre este simulador, conservando su campaña local.                              |
 
 Si la API ya está activa, conservar la terminal existente y no abrir otra instancia. Después de reiniciar Windows, iniciar Docker Desktop y ejecutar `docker compose up -d --wait postgres` desde Copiloto antes de abrir la API. `Ctrl+C` detiene la API sin borrar datos.
 
 Para ejecutar sin accesos, en terminales separadas:
 
 ```powershell
-# En Copiloto_digital
+# En copiloto-digital
 node scripts/demo-start.mjs
 ```
 
 ```powershell
-# En Copiloto_digital, otra terminal
+# En copiloto-digital, otra terminal
 node scripts/demo-desktop.mjs
 ```
 
 ```powershell
-# En Simulador_WhatsApp, otra terminal
+# En simulador-whatsapp-copiloto, otra terminal
 pnpm.cmd start
 ```
 
-Consultar **localmente y en privado** `Copiloto_digital/.env.demo`. Ingresar en ambas ventanas con `DEMO_ATTENTION_USERNAME` y `DEMO_ATTENTION_PASSWORD`; son la cuenta `demo_atencion` y su clave aleatoria. Para cocina y administración utilizar las otras cuentas de ese archivo y sus claves respectivas. No existen contraseñas públicas predeterminadas. **No subir ni compartir `.env` o `.env.demo`**: el archivo de Copiloto incluye acceso PostgreSQL.
+Consultar **localmente y en privado** `copiloto-digital/.env.demo`. Ingresar en ambas ventanas con `DEMO_ATTENTION_USERNAME` y `DEMO_ATTENTION_PASSWORD`; son la cuenta `demo_atencion` y su clave aleatoria. Para cocina y administración utilizar las otras cuentas de ese archivo y sus claves respectivas. No existen contraseñas públicas predeterminadas. **No subir ni compartir `.env` o `.env.demo`**: el archivo de Copiloto incluye acceso PostgreSQL.
 
 El entorno habitual de Copiloto usa el puerto **3001**; no mezclarlo con esta demo en **3002**. Verificar el servidor indicado en las pantallas de acceso.
 
@@ -127,12 +121,12 @@ Los checks son estados locales simulados. Los avisos de reparto se basan en el e
 Cerrar ambas ventanas y la API. Revisar `git status` en cada clon y guardar primero cualquier cambio propio. Después:
 
 ```powershell
-Set-Location "$env:USERPROFILE\source\Copiloto_digital"
+Set-Location "$env:USERPROFILE\source\copiloto-digital"
 git pull --ff-only
 pnpm.cmd install --frozen-lockfile
 pnpm.cmd build
 node scripts/demo-prepare.mjs
-Set-Location ..\Simulador_WhatsApp
+Set-Location ..\simulador-whatsapp-copiloto
 git pull --ff-only
 pnpm.cmd install --frozen-lockfile
 pnpm.cmd check
@@ -150,7 +144,7 @@ Desde Copiloto, sin crear pedidos:
 node scripts/demo-status.mjs --check-only
 ```
 
-Sin `--check-only` se crea un pedido ficticio para verificar ingreso, reintento y respuesta. Los resultados quedan en `Copiloto_digital/tmp/`. El botón de diagnóstico del simulador muestra IDs de mensaje, evento y borrador; **Exportar informe** guarda la campaña sin contraseñas ni Bearer. Usar únicamente datos ficticios.
+Sin `--check-only` se crea un pedido ficticio para verificar ingreso, reintento y respuesta. Los resultados quedan en `copiloto-digital/tmp/`. El botón de diagnóstico del simulador muestra IDs de mensaje, evento y borrador; **Exportar informe** guarda la campaña sin contraseñas ni Bearer. Usar únicamente datos ficticios.
 
 Pruebas de este repositorio:
 
@@ -161,7 +155,7 @@ pnpm.cmd check
 Con API demo activa y escritorio demo preparado mediante `node scripts/demo-desktop.mjs --build-only`, desde Copiloto:
 
 ```powershell
-# En Simulador_WhatsApp
+# En simulador-whatsapp-copiloto
 pnpm.cmd test:system
 pnpm.cmd test:portable
 ```
@@ -172,17 +166,17 @@ La prueba del portable requiere generarlo antes. Las pruebas conjuntas del simul
 node tests/e2e/order-progress-simulator.mjs
 ```
 
-Esta última crea su propia base y perfiles temporales y los libera al finalizar. Comprueba diez casos, incluidos tres tamaños de ventana. La validación registrada de Copiloto es de **175 pruebas unitarias y 133 comprobaciones PostgreSQL**; este simulador tiene **6 pruebas de bridge/SQLite**. Consultar las [evidencias y límites de la campaña](https://github.com/BorBP/copiloto-digital/blob/main/docs/TESTEO_SIMULADOR.md). Los ensayos locales no certifican una instalación en otro PC ni una integración real con proveedores.
+Esta última crea su propia base y perfiles temporales y los libera al finalizar. Comprueba diez casos, incluidos tres tamaños de ventana. El simulador verifica formato, lint, 10 pruebas unitarias (bridge, SQLite y resolución de rutas) y compilación con `pnpm.cmd check`. Consultar las [evidencias y límites de la campaña](https://github.com/BorBP/copiloto-digital/blob/main/docs/TESTEO_SIMULADOR.md). Los ensayos locales no certifican una instalación en otro PC ni una integración real con proveedores.
 
-| Problema | Comprobar |
-|---|---|
-| Falta el proyecto principal | Carpetas hermanas con los nombres exactos del apartado 2. |
-| No abre la ventana | Node 24, dependencias y build; usar el acceso correspondiente. |
-| API no responde | Docker, PostgreSQL 55432, API 3002 y terminal abierta; ejecutar `demo-status --check-only`. |
-| Puerto ocupado | Conservar una sola instancia de la API demo. |
-| Falló login | Usar las claves privadas de `.env.demo`, no las de otra base/PC. |
-| Sigue apareciendo la interfaz anterior | Cerrar la ventana vieja, actualizar ambos clones y reabrir el acceso desde fuentes. |
-| Mensaje a revisión | Revisar modo humano, pausa, disponibilidad, alergias o un adjunto no textual. |
+| Problema                               | Comprobar                                                                                                               |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Falta el proyecto principal            | Carpetas hermanas `copiloto-digital` (o `Copiloto_digital`) y `simulador-whatsapp-copiloto`, o definir `COPILOTO_ROOT`. |
+| No abre la ventana                     | Node 24, dependencias y build; usar el acceso correspondiente.                                                          |
+| API no responde                        | Docker, PostgreSQL 55432, API 3002 y terminal abierta; ejecutar `demo-status --check-only`.                             |
+| Puerto ocupado                         | Conservar una sola instancia de la API demo.                                                                            |
+| Falló login                            | Usar las claves privadas de `.env.demo`, no las de otra base/PC.                                                        |
+| Sigue apareciendo la interfaz anterior | Cerrar la ventana vieja, actualizar ambos clones y reabrir el acceso desde fuentes.                                     |
+| Mensaje a revisión                     | Revisar modo humano, pausa, disponibilidad, alergias o un adjunto no textual.                                           |
 
 ## 8. Generar instalador y portable
 
