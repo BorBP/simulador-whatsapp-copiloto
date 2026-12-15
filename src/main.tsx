@@ -406,8 +406,27 @@ function App() {
     if (chat) setDrafts((old) => ({ ...old, [chat.id]: value }));
   };
   useEffect(() => {
-    messagesEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    messagesEnd.current?.scrollIntoView({
+      behavior: reduceMotion ? 'auto' : 'smooth',
+      block: 'end',
+    });
   }, [chat?.id, visibleMessages.length]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (chatMenu) setChatMenu(false);
+      if (showAttachments) setShowAttachments(false);
+      if (showEmojis) setShowEmojis(false);
+      if (!busy && newRunOpen) setNewRunOpen(false);
+      if (!busy && loginOpen) {
+        setLoginOpen(false);
+        setPassword('');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [chatMenu, showAttachments, showEmojis, newRunOpen, loginOpen, busy]);
 
   async function send(type?: AttachmentType) {
     if (!chat || busy || !state.user || (!draft.trim() && !type)) return;
@@ -453,6 +472,7 @@ function App() {
           <Icon name="chat" size={27} />
         </div>
         <button
+          type="button"
           className={`rail-button ${!archived ? 'active' : ''}`}
           title="Chats"
           aria-label="Chats"
@@ -461,6 +481,7 @@ function App() {
           <Icon name="chat" />
         </button>
         <button
+          type="button"
           className={`rail-button ${archived ? 'active' : ''}`}
           title="Archivados"
           aria-label="Archivados"
@@ -470,6 +491,7 @@ function App() {
         </button>
         <span className="rail-divider" />
         <button
+          type="button"
           className={`rail-button ${diagnostics ? 'active' : ''}`}
           title="Diagnóstico de pruebas"
           aria-label="Diagnóstico de pruebas"
@@ -479,6 +501,7 @@ function App() {
         </button>
         <div className="rail-bottom">
           <button
+            type="button"
             className="rail-button"
             title="Conexión y sesión"
             aria-label="Conexión y sesión"
@@ -500,6 +523,7 @@ function App() {
           </div>
           <div className="header-actions">
             <button
+              type="button"
               className="icon-button"
               title="Exportar informe"
               aria-label="Exportar informe"
@@ -509,6 +533,7 @@ function App() {
               <Icon name="download" />
             </button>
             <button
+              type="button"
               className="new-chat-button"
               title="Nueva campaña"
               aria-label="Nueva campaña"
@@ -529,6 +554,7 @@ function App() {
           />
           {search && (
             <button
+              type="button"
               className="icon-button"
               aria-label="Limpiar búsqueda"
               onClick={() => setSearch('')}
@@ -546,6 +572,7 @@ function App() {
             ] as const
           ).map(([value, title]) => (
             <button
+              type="button"
               key={value}
               className={filter === value ? 'selected' : ''}
               aria-pressed={filter === value}
@@ -566,6 +593,7 @@ function App() {
             const last = latest(item.id);
             return (
               <button
+                type="button"
                 className={`chat-row ${chat?.id === item.id ? 'selected' : ''}`}
                 key={item.id}
                 onClick={() => chooseChat(item)}
@@ -606,11 +634,15 @@ function App() {
           })}
         </div>
         <footer className="sidebar-footer">
-          <span className={`connection-dot ${state.connected ? 'online' : ''}`} />
-          <span role="status">
-            {state.connected ? 'Copiloto conectado' : 'Copiloto sin conexión'}
+          <span
+            className={`connection-badge ${state.connected ? 'online' : 'offline'}`}
+            role="status"
+          >
+            <Icon name={state.connected ? 'check' : 'warning'} size={13} />
+            <span>{state.connected ? 'Copiloto conectado' : 'Copiloto sin conexión'}</span>
           </span>
           <button
+            type="button"
             className="icon-button"
             title="Actualizar conexión"
             aria-label="Actualizar conexión"
@@ -635,6 +667,7 @@ function App() {
               </div>
               <span className="environment-badge">SIMULACIÓN LOCAL</span>
               <button
+                type="button"
                 className="icon-button"
                 title="Buscar mensajes de este cliente"
                 aria-label="Buscar mensajes de este cliente"
@@ -646,6 +679,7 @@ function App() {
               </button>
               <div className="menu-anchor">
                 <button
+                  type="button"
                   className="icon-button"
                   title="Opciones del chat"
                   aria-label="Opciones del chat"
@@ -657,6 +691,7 @@ function App() {
                 {chatMenu && (
                   <div className="dropdown chat-options">
                     <button
+                      type="button"
                       disabled={busy}
                       onClick={() => {
                         void call(() =>
@@ -672,6 +707,7 @@ function App() {
                       {chat.favorite ? 'Quitar de favoritos' : 'Agregar a favoritos'}
                     </button>
                     <button
+                      type="button"
                       disabled={busy}
                       onClick={() => {
                         void call(() =>
@@ -684,6 +720,7 @@ function App() {
                       {chat.muted ? 'Activar avisos' : 'Silenciar chat'}
                     </button>
                     <button
+                      type="button"
                       disabled={busy}
                       onClick={() => {
                         void call(() =>
@@ -774,6 +811,7 @@ function App() {
                       {message.error && <p className="message-error">{message.error}</p>}
                       {message.status === 'failed' && (
                         <button
+                          type="button"
                           className="retry-button"
                           disabled={busy || !state.user}
                           onClick={() =>
@@ -814,6 +852,7 @@ function App() {
               <div className="scenario-prompts" aria-label="Mensajes de ejemplo">
                 <span>Probar:</span>
                 <button
+                  type="button"
                   disabled={busy}
                   onClick={() => {
                     setDraft('Hola, ¿cuál es el menú disponible?');
@@ -823,6 +862,7 @@ function App() {
                   Consultar menú
                 </button>
                 <button
+                  type="button"
                   disabled={busy}
                   onClick={() => {
                     setDraft('Quiero 2 Completo italiano para retiro');
@@ -832,6 +872,7 @@ function App() {
                   Pedido para retiro
                 </button>
                 <button
+                  type="button"
                   disabled={busy}
                   onClick={() => {
                     setDraft('Tengo una alergia y necesito hablar con una persona');
@@ -844,7 +885,9 @@ function App() {
               {!state.user && (
                 <div className="session-notice">
                   <span>Conecta una cuenta de atención de la demo para enviar mensajes.</span>
-                  <button onClick={() => setLoginOpen(true)}>Iniciar sesión</button>
+                  <button type="button" onClick={() => setLoginOpen(true)}>
+                    Iniciar sesión
+                  </button>
                 </div>
               )}
               <form
@@ -997,6 +1040,7 @@ function App() {
           <header>
             <h2>Diagnóstico</h2>
             <button
+              type="button"
               className="icon-button"
               aria-label="Cerrar diagnóstico"
               onClick={() => setDiagnostics(false)}
@@ -1043,7 +1087,12 @@ function App() {
               </dl>
             </div>
           ))}
-          <button className="secondary-button" disabled={busy} onClick={() => void exportReport()}>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={busy}
+            onClick={() => void exportReport()}
+          >
             <Icon name="download" size={18} />
             Exportar informe
           </button>
@@ -1059,6 +1108,7 @@ function App() {
             aria-labelledby="login-title"
           >
             <button
+              type="button"
               className="modal-close icon-button"
               title="Cerrar"
               aria-label="Cerrar acceso"
@@ -1079,8 +1129,11 @@ function App() {
               Usa la cuenta de atención del entorno de pruebas. Los clientes del chat son ficticios.
             </p>
             <div className="api-address">
-              <span className={`connection-dot ${state.connected ? 'online' : ''}`} />
-              {state.apiUrl || 'Preparando conexión…'}
+              <span className={`connection-badge ${state.connected ? 'online' : 'offline'}`}>
+                <Icon name={state.connected ? 'check' : 'warning'} size={13} />
+                <span>{state.connected ? 'En línea' : 'Sin conexión'}</span>
+              </span>
+              <span>{state.apiUrl || 'Preparando conexión…'}</span>
             </div>
             {state.user ? (
               <>
@@ -1094,6 +1147,7 @@ function App() {
                   </span>
                 </div>
                 <button
+                  type="button"
                   className="secondary-button full-width"
                   disabled={busy}
                   onClick={async () => {
@@ -1104,7 +1158,11 @@ function App() {
                   <Icon name="logout" size={17} />
                   Cerrar sesión
                 </button>
-                <button className="primary-button full-width" onClick={() => setLoginOpen(false)}>
+                <button
+                  type="button"
+                  className="primary-button full-width"
+                  onClick={() => setLoginOpen(false)}
+                >
                   Volver a los chats
                 </button>
               </>
@@ -1116,6 +1174,9 @@ function App() {
                     <input
                       aria-label="Usuario"
                       autoComplete="username"
+                      spellCheck={false}
+                      autoCapitalize="none"
+                      autoCorrect="off"
                       value={username}
                       onChange={(event) => setUsername(event.target.value)}
                       maxLength={64}
@@ -1170,6 +1231,7 @@ function App() {
             </p>
             <div className="modal-actions">
               <button
+                type="button"
                 className="secondary-button"
                 disabled={busy}
                 onClick={() => setNewRunOpen(false)}
@@ -1177,6 +1239,7 @@ function App() {
                 Cancelar
               </button>
               <button
+                type="button"
                 className="primary-button"
                 disabled={busy}
                 onClick={async () => {

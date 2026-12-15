@@ -13,9 +13,13 @@
   --muted: #8c9aa3;
   --green: #25d366;
   --border: #2b363d;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 * {
   box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
 }
 html,
 body,
@@ -30,8 +34,22 @@ input,
 textarea {
   font: inherit;
 }
+button,
+[role='button'] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
 button {
   cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 button:disabled {
   cursor: default;
@@ -121,10 +139,12 @@ fieldset {
   width: 43px;
   height: 43px;
 }
-.rail-button:hover,
-.icon-button:hover {
-  background: #ffffff0c;
-  color: #e9edef;
+@media (hover: hover) and (pointer: fine) {
+  .rail-button:hover,
+  .icon-button:hover {
+    background: #ffffff0c;
+    color: #e9edef;
+  }
 }
 .rail-button.active {
   background: #37434b;
@@ -203,29 +223,43 @@ fieldset {
   justify-content: center;
   align-items: center;
 }
-.new-chat-button:hover {
-  background: #18bf96;
+@media (hover: hover) and (pointer: fine) {
+  .new-chat-button:hover {
+    background: #18bf96;
+  }
 }
 .search-box {
   margin: 0 15px 12px;
   min-height: 41px;
   background: #202c33;
   color: #99a6ae;
+  border: 1px solid transparent;
   border-radius: 9px;
   display: flex;
   align-items: center;
   padding: 0 13px;
   gap: 14px;
+  transition:
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
+}
+.search-box:focus-within {
+  border-color: #549a80;
+  box-shadow: 0 0 0 1px #549a80;
 }
 .search-box input {
   width: 100%;
   min-width: 0;
   background: transparent;
   border: 0;
-  outline: none;
   color: #d6dce0;
   font-size: 13px;
   height: 41px;
+}
+.search-box input:focus-visible {
+  outline: 2px solid #5bd792;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .search-box input::placeholder {
   color: #98a3aa;
@@ -251,8 +285,10 @@ fieldset {
   padding: 7px 11px;
   font-size: 12px;
 }
-.filter-tabs button:hover {
-  background: #202c33;
+@media (hover: hover) and (pointer: fine) {
+  .filter-tabs button:hover {
+    background: #202c33;
+  }
 }
 .filter-tabs button.selected {
   background: #0a453a;
@@ -263,6 +299,7 @@ fieldset {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .chat-row {
   border: 0;
@@ -285,8 +322,10 @@ fieldset {
   height: 1px;
   background: #222f36;
 }
-.chat-row:hover {
-  background: #1a272e;
+@media (hover: hover) and (pointer: fine) {
+  .chat-row:hover {
+    background: #1a272e;
+  }
 }
 .chat-row.selected {
   background: #2a3942;
@@ -336,6 +375,7 @@ fieldset {
   color: #8d9aa3;
   font-size: 10px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .chat-preview {
   min-width: 0;
@@ -373,6 +413,7 @@ fieldset {
   color: #062d23;
   font-size: 10px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 .sidebar-empty {
   color: #8e9ea8;
@@ -398,17 +439,27 @@ fieldset {
   height: 28px;
   padding: 5px;
 }
-.connection-dot {
-  width: 7px;
-  height: 7px;
+.connection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   flex-shrink: 0;
-  border-radius: 50%;
-  display: inline-block;
-  background: #c7915e;
 }
-.connection-dot.online {
-  background: #25d366;
-  box-shadow: 0 0 0 3px #25d36610;
+.connection-badge.online {
+  background: #174233;
+  color: #88c9a6;
+  border: 1px solid #286b53;
+}
+.connection-badge.offline {
+  background: #3d2c22;
+  color: #f1c39a;
+  border: 1px solid #6b4c39;
 }
 .conversation-area {
   min-width: 0;
@@ -490,8 +541,10 @@ fieldset {
   font-size: 13px;
   white-space: nowrap;
 }
-.dropdown button:hover {
-  background: #ffffff0c;
+@media (hover: hover) and (pointer: fine) {
+  .dropdown button:hover {
+    background: #ffffff0c;
+  }
 }
 .chat-options {
   top: 44px;
@@ -517,6 +570,7 @@ fieldset {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 22px 6% 18px;
   position: relative;
   background-color: #0b141a;
@@ -672,6 +726,7 @@ fieldset {
 }
 .bubble-footer time {
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .message-status {
   display: inline-flex;
@@ -803,9 +858,11 @@ fieldset {
   padding: 5px 9px;
   font-size: 10px;
 }
-.scenario-prompts button:hover {
-  border-color: #679485;
-  color: #d3e4d8;
+@media (hover: hover) and (pointer: fine) {
+  .scenario-prompts button:hover {
+    border-color: #679485;
+    color: #d3e4d8;
+  }
 }
 .composer {
   display: flex;
@@ -832,15 +889,15 @@ fieldset {
   min-height: 40px;
   max-height: 120px;
   padding: 9px 2px;
-  outline: 0;
 }
 .composer textarea::placeholder {
   color: #9cabb3;
   opacity: 1;
 }
 .composer textarea:focus-visible {
-  outline-offset: 0;
-  outline: none;
+  outline: 2px solid #5bd792;
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 .composer:focus-within {
   box-shadow: 0 0 0 1px #549a80;
@@ -857,8 +914,10 @@ fieldset {
   color: #062a22;
   border-radius: 50%;
 }
-.send-button:hover:not(:disabled) {
-  background: #26c69c;
+@media (hover: hover) and (pointer: fine) {
+  .send-button:hover:not(:disabled) {
+    background: #26c69c;
+  }
 }
 .send-button:disabled {
   opacity: 0.45;
@@ -872,6 +931,7 @@ fieldset {
   padding: 5px 4px 0;
   color: #7d939f;
   font-size: 9px;
+  font-variant-numeric: tabular-nums;
 }
 .tool-active {
   color: #39d6a1;
@@ -951,8 +1011,10 @@ fieldset {
   padding: 7px;
   font-size: 24px;
 }
-.emoji-menu button:hover {
-  background: #ffffff12;
+@media (hover: hover) and (pointer: fine) {
+  .emoji-menu button:hover {
+    background: #ffffff12;
+  }
 }
 .session-notice {
   display: flex;
@@ -980,6 +1042,7 @@ fieldset {
   background: #142229;
   border-left: 1px solid #35454c;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 15px;
 }
 .diagnostic-panel > header {
@@ -1017,6 +1080,7 @@ fieldset {
   overflow-wrap: anywhere;
   color: #c6d6dc;
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 .diagnostic-message {
   border: 1px solid #2d424b;
@@ -1053,7 +1117,9 @@ fieldset {
 .modal {
   width: 440px;
   max-height: 94vh;
+  max-height: 94dvh;
   overflow: auto;
+  overscroll-behavior: contain;
   background: #202e36;
   border: 1px solid #3c5158;
   border-radius: 18px;
@@ -1139,16 +1205,18 @@ fieldset {
   color: #063b2b;
   background: #3bd398;
 }
-.primary-button:hover {
-  background: #5fe2af;
-}
 .secondary-button {
   background: transparent;
   color: #b8cdc5;
   border-color: #506b63;
 }
-.secondary-button:hover {
-  background: #ffffff09;
+@media (hover: hover) and (pointer: fine) {
+  .primary-button:hover {
+    background: #5fe2af;
+  }
+  .secondary-button:hover {
+    background: #ffffff09;
+  }
 }
 .full-width {
   width: 100%;
@@ -1266,12 +1334,23 @@ fieldset {
     box-shadow: -12px 0 35px #0006;
   }
 }
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
+  }
+  button:active:not(:disabled) {
+    transform: none !important;
   }
 }
 
