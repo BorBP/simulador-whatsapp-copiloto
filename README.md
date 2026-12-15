@@ -2,7 +2,7 @@
 
 Aplicación de escritorio Windows para probar conversaciones de clientes ficticios con [Copiloto Digital](https://github.com/BorBP/copiloto-digital). Incluye chats, buscador, filtros, emojis, mensajes, respuestas automáticas y humanas, historial local SQLite, reintentos y diagnóstico. La interfaz representa un chat de mensajería para una demostración educativa; **no conecta teléfonos ni cuentas de WhatsApp y no envía mensajes a Meta**.
 
-Repositorio privado: [BorBP/simulador-whatsapp-copiloto](https://github.com/BorBP/simulador-whatsapp-copiloto). El backend, PostgreSQL, catálogo, asistente y pedidos pertenecen al repositorio de Copiloto. La cuenta de GitHub necesita acceso a ambos repositorios.
+El backend, PostgreSQL, catálogo, asistente y pedidos pertenecen al repositorio de Copiloto.
 
 ## 1. Requisitos de un PC nuevo
 
@@ -39,7 +39,7 @@ source/
   simulador-whatsapp-copiloto/
 ```
 
-Si las carpetas ya existen, actualizarlas siguiendo el apartado 6; no sobrescribir sus archivos privados ni volver a clonar dentro de ellas. Git Credential Manager puede solicitar acceso a los repositorios; no colocar tokens en las URL.
+Si las carpetas ya existen, actualizarlas siguiendo el apartado 6; no sobrescribir sus archivos privados ni volver a clonar dentro de ellas. No colocar tokens en las URL.
 
 ## 3. Preparar una vez
 
@@ -189,3 +189,7 @@ Genera instalador y portable **x64** en `release/`, junto con `manifest.json` y 
 La API puede configurarse mediante `COPILOTO_API_URL` en el entorno del proceso, exclusivamente a HTTP loopback. `.env.example` es una referencia: el lanzador no carga automáticamente archivos `.env`. No copiar claves de canales ni PostgreSQL al simulador.
 
 SQLite y la sesión se gestionan en Electron principal; el renderer tiene sandbox, sin Node ni token. La contraseña y el Bearer permanecen en memoria. El perfil de Windows está en `%APPDATA%\SimuladorMensajeriaCopiloto`; contiene el historial ficticio y no se sube a Git. El bridge rechaza canales reales activos, workers de canal y modelos remotos en esta demostración.
+
+## 9. Licencia
+
+[MIT](LICENSE), a nombre del Equipo Copiloto Digital.
