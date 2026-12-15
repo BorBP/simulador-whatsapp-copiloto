@@ -166,7 +166,7 @@ La prueba del portable requiere generarlo antes. Las pruebas conjuntas del simul
 node tests/e2e/order-progress-simulator.mjs
 ```
 
-Esta última crea su propia base y perfiles temporales y los libera al finalizar. Comprueba diez casos, incluidos tres tamaños de ventana. El simulador verifica formato, lint, 10 pruebas unitarias (bridge, SQLite y resolución de rutas) y compilación con `pnpm.cmd check`. Consultar las [evidencias y límites de la campaña](https://github.com/BorBP/copiloto-digital/blob/main/docs/TESTEO_SIMULADOR.md). Los ensayos locales no certifican una instalación en otro PC ni una integración real con proveedores.
+Esta última crea su propia base y perfiles temporales y los libera al finalizar. Comprueba diez casos, incluidos tres tamaños de ventana. El simulador verifica formato, lint, 12 pruebas unitarias (bridge, SQLite, accesibilidad y resolución de rutas) y compilación con `pnpm.cmd check`. Consultar la decisión arquitectónica en [docs/adr/001-bridge-idempotencia-y-sqlite.md](docs/adr/001-bridge-idempotencia-y-sqlite.md) y las [evidencias y límites de la campaña](https://github.com/BorBP/copiloto-digital/blob/main/docs/TESTEO_SIMULADOR.md). Los ensayos locales no certifican una instalación en otro PC ni una integración real con proveedores.
 
 | Problema                               | Comprobar                                                                                                               |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
